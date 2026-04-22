@@ -9,10 +9,9 @@ public class Repository<T>(AppDbContext context) : IRepository<T> where T : TEnt
 {
 	protected readonly AppDbContext _context = context;
 
-
-	public IEnumerable<T> GetAll() => _context.Set<T>().AsNoTracking().ToList();
-	public T? GetById(int id) => _context.Set<T>().FirstOrDefault(T => T.Id.Equals(id));
-	public T? Get(Expression<Func<T, bool>> predicate) => _context.Set<T>().FirstOrDefault(predicate);
+	public async Task<IEnumerable<T>> GetAllAsync() => await _context.Set<T>().AsNoTracking().ToListAsync();
+	public async Task<T?> GetByIdAsync(int id) => await _context.Set<T>().FirstOrDefaultAsync(T => T.Id.Equals(id));
+	public async Task<T?> GetAsync(Expression<Func<T, bool>> predicate) => await _context.Set<T>().FirstOrDefaultAsync(predicate);
 
 	public T Create(T entity)
 	{

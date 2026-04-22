@@ -1,12 +1,13 @@
 using CatalogApi.Context;
 using CatalogApi.Entities;
 using CatalogApi.Repositories.Pagination;
+using Microsoft.EntityFrameworkCore;
 
 namespace CatalogApi.Repositories;
 
 public class ProductRepository(AppDbContext context) : Repository<Product>(context), IProductRepository
 {
-	public PagedList<Product> GetAllPaginated(int pageNumber, int pageSize, double? minPrice = null, double? maxPrice = null)
+	public async Task<PagedList<Product>> GetAllPaginatedAsync(int pageNumber, int pageSize, double? minPrice = null, double? maxPrice = null)
 	{
 		var products = _context.Products
 			.OrderBy(product => product.Name)
@@ -18,11 +19,11 @@ public class ProductRepository(AppDbContext context) : Repository<Product>(conte
 		if (maxPrice != null)
 			products = products.Where(product => product.Price <= maxPrice);
 
-		return PagedList<Product>.ToPagedList(products, pageNumber, pageSize);
+		return await PagedList<Product>.ToPagedListAsync(products, pageNumber, pageSize);
 	}
 
-	public IEnumerable<Product> GetProductsByCategoryId(int id)
+	public async Task<IEnumerable<Product>> GetProductsByCategoryIdAsync(int id)
 	{
-		return _context.Set<Product>().Where(product => product.CategoryId.Equals(id));
+		return await _context.Set<Product>().Where(product => product.CategoryId.Equals(id)).ToListAsync();
 	}
 }

@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using CatalogApi.Entities;
 using CatalogApi.Repositories;
 using Microsoft.AspNetCore.Mvc;
@@ -11,16 +12,16 @@ public class CategoriesController(IUnitOfWork uow) : ControllerBase
 	readonly IUnitOfWork _uow = uow;
 
 	[HttpGet]
-	public IActionResult GetAll()
+	public async Task<IActionResult> GetAll()
 	{
-		var categories = _uow.CategoryRepository.GetAll();
+		var categories = await _uow.CategoryRepository.GetAllAsync();
 		return Ok(categories);
 	}
 
 	[HttpGet("{id}")]
-	public IActionResult GetById(int id)
+	public async Task<IActionResult> GetById(int id)
 	{
-		var category = _uow.CategoryRepository.GetById(id);
+		var category = await _uow.CategoryRepository.GetByIdAsync(id);
 		return Ok(category);
 	}
 

@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using CatalogApi.Common.Dtos.Request;
 using CatalogApi.Common.Dtos.Request.Products;
 using CatalogApi.Repositories;
@@ -12,9 +13,9 @@ public class ProductsController(IUnitOfWork uow) : ControllerBase
 	readonly IUnitOfWork _uow = uow;
 
 	[HttpGet]
-	public IActionResult GetAll([FromQuery] GetProductsPaginatedRequestDto query)
+	public async Task<IActionResult> GetAll([FromQuery] GetProductsPaginatedRequestDto query)
 	{
-		var products = _uow.ProductRepository.GetAllPaginated(query.PageNumber, query.PageSize, query.MinPrice, query.MaxPrice);
+		var products = await _uow.ProductRepository.GetAllPaginatedAsync(query.PageNumber, query.PageSize, query.MinPrice, query.MaxPrice);
 		return Ok(new
 		{
 			data = products,

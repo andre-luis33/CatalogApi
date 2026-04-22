@@ -6,6 +6,6 @@ namespace CatalogApi.Repositories;
 
 public interface IProductRepository : IRepository<Product>
 {
-	IEnumerable<Product> GetProductsByCategoryId(int id);
-	PagedList<Product> GetAllPaginated(int pageNumber, int pageSize, double? minPrice = null, double? maxPrice = null);
+	Task<IEnumerable<Product>> GetProductsByCategoryIdAsync(int id);
+	Task<PagedList<Product>> GetAllPaginatedAsync(int pageNumber, int pageSize, double? minPrice = null, double? maxPrice = null);
 }

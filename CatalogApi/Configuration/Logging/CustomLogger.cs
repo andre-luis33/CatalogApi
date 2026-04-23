@@ -2,9 +2,8 @@ namespace CatalogApi.Configuration.Logging;
 
 public class CustomLogger(string name, CustomLoggerProviderConfiguration loggerConfig) : ILogger
 {
-	readonly string loggerName = name;
-	readonly string logFilePath = Path.Combine(Directory.GetCurrentDirectory(), "CatalogApi_log.txt");
-	readonly CustomLoggerProviderConfiguration loggerConfig = loggerConfig;
+	private readonly string _logFilePath = Path.Combine(Directory.GetCurrentDirectory(), "CatalogApi.log");
+	private readonly CustomLoggerProviderConfiguration _loggerConfig = loggerConfig;
 
 	public IDisposable? BeginScope<TState>(TState state) where TState : notnull
 	{
@@ -13,19 +12,18 @@ public class CustomLogger(string name, CustomLoggerProviderConfiguration loggerC
 
 	public bool IsEnabled(LogLevel logLevel)
 	{
-		return logLevel == loggerConfig.LogLevel;
+		return logLevel == _loggerConfig.LogLevel;
 	}
 
 	public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
 	{
 		string message = $"{logLevel.ToString()}: {eventId.Id} - {formatter(state, exception)}";
-
 		WriteMessageOnLogFile(message);
 	}
 
-	public void WriteMessageOnLogFile(string message)
+	private void WriteMessageOnLogFile(string message)
 	{
-		using StreamWriter streamWriter = new(logFilePath, true);
+		using StreamWriter streamWriter = new(_logFilePath, true);
 		try
 		{
 			streamWriter.WriteLine(message);

@@ -10,7 +10,7 @@ public class ApiExceptionFilter(ILogger<ApiExceptionFilter> logger) : IException
 
 	public void OnException(ExceptionContext context)
 	{
-		_logger.LogError(context.Exception, "Untreaded exception occurred, internal server error returned");
+		_logger.LogError(context.Exception, "Untreated exception occurred, internal server error returned");
 
 		context.Result = new ObjectResult(new DefaultErrorResponseDto { Message = "Internal Server Error, please try again later or contact support." })
 		{

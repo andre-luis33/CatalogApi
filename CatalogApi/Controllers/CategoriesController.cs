@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using CatalogApi.Entities;
 using CatalogApi.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CatalogApi.Controllers;
@@ -19,6 +20,7 @@ public class CategoriesController(IUnitOfWork uow) : ControllerBase
 	}
 
 	[HttpGet("{id}")]
+	[Authorize]
 	public async Task<IActionResult> GetById(int id)
 	{
 		var category = await _uow.CategoryRepository.GetByIdAsync(id);

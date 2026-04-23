@@ -16,17 +16,23 @@ builder.Services.AddControllers(options =>
 	options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
 });
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
 builder.Services.AddRouting(options =>
 {
 	options.LowercaseUrls = true;
 	options.LowercaseQueryStrings = true;
 });
 
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerWithAuthentication();
+
 builder.Services.AddDatabase(builder.Configuration);
+builder.Services.AddIdentity();
 builder.Services.AddRepositories();
+
+builder.Services.AddJwtAuthentication(builder.Configuration);
+builder.Services.AddAppAuthorizationPolicies();
+
+builder.Services.AddCustomServices();
 
 builder.Logging.AddProvider(new CustomLoggerProvider(new CustomLoggerProviderConfiguration
 {

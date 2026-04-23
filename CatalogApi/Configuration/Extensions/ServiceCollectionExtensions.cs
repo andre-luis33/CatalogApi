@@ -1,7 +1,15 @@
+using System.Text;
 using CatalogApi.Configuration.Filters;
 using CatalogApi.Context;
+using CatalogApi.Entities;
 using CatalogApi.Repositories;
+using CatalogApi.Services;
+using Humanizer;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 
 namespace CatalogApi.Configuration.Extensions;
 
@@ -25,5 +33,85 @@ public static class ServiceCollectionExtensions
 	public static void AddCustomFilters(this IServiceCollection services)
 	{
 		services.AddScoped<IncomingRequestsLoggingFilter>();
+	}
+
+	public static void AddCustomServices(this IServiceCollection services)
+	{
+		services.AddScoped<ITokenService, TokenService>();
+		services.AddScoped<IAuthService, AuthService>();
+	}
+
+	public static void AddIdentity(this IServiceCollection services)
+	{
+		services.AddIdentity<ApplicationUser, IdentityRole>()
+			.AddEntityFrameworkStores<AppDbContext>()
+			.AddDefaultTokenProviders();
+	}
+
+	public static void AddJwtAuthentication(this IServiceCollection services, IConfiguration configuration)
+	{
+		string jwtSecretKey = configuration["JwtOptions:SecretKey"] ?? throw new ArgumentException("Error starting the app because required JwtOptions:SecretKey was not provided");
+		string jwtValidAudience = configuration["JwtOptions:ValidAudience"] ?? throw new ArgumentException("Error starting the app because required JwtOptions:ValidAudience was not provided");
+		string jwtValidIssuer = configuration["JwtOptions:ValidIssuer"] ?? throw new ArgumentException("Error starting the app because required JwtOptions:ValidIssuer was not provided");
+
+		services.AddAuthentication(options =>
+		{
+			options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+			options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+		}).AddJwtBearer(options =>
+		{
+			options.SaveToken = true;
+			options.RequireHttpsMetadata = false;
+			options.TokenValidationParameters = new TokenValidationParameters()
+			{
+				ValidateIssuer = true,
+				ValidateAudience = true,
+				ValidateLifetime = true,
+				ValidateIssuerSigningKey = true,
+				ClockSkew = TimeSpan.Zero,
+				ValidAudience = jwtValidAudience,
+				ValidIssuer = jwtValidIssuer,
+				IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecretKey))
+			};
+		});
+	}
+
+	public static void AddAppAuthorizationPolicies(this IServiceCollection services)
+	{
+		services.AddAuthorization(options =>
+		{
+			options.AddPolicy("admin", policy => policy.RequireRole("admin"));
+		});
+	}
+
+	public static void AddSwaggerWithAuthentication(this IServiceCollection services)
+	{
+		services.AddSwaggerGen(c =>
+		{
+			c.SwaggerDoc("v1", new OpenApiInfo { Title = "CatalogApi", Version = "v1" });
+			c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme()
+			{
+				Name = "Authorization",
+				Type = SecuritySchemeType.ApiKey,
+				Scheme = "Bearer",
+				BearerFormat = "JWT",
+				In = ParameterLocation.Header,
+				Description = "Bearer JWT",
+			});
+			c.AddSecurityRequirement(new OpenApiSecurityRequirement
+			{
+				{
+					new OpenApiSecurityScheme
+					{
+						Reference = new OpenApiReference
+						{
+							Type = ReferenceType.SecurityScheme,
+							Id = "Bearer"
+						}
+					},
+					[]
+				}
+			});
+		});
 	}
 }

@@ -1,10 +1,12 @@
+using System.Net;
 using System.Text;
+using System.Threading.RateLimiting;
+using CatalogApi.Common.Options;
 using CatalogApi.Configuration.Filters;
 using CatalogApi.Context;
 using CatalogApi.Entities;
 using CatalogApi.Repositories;
 using CatalogApi.Services;
-using Humanizer;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -39,6 +41,11 @@ public static class ServiceCollectionExtensions
 	{
 		services.AddScoped<ITokenService, TokenService>();
 		services.AddScoped<IAuthService, AuthService>();
+	}
+
+	public static void AddCustomOptions(this IServiceCollection services, IConfiguration configuration)
+	{
+		services.Configure<RateLimiterOptions>(configuration.GetSection(nameof(RateLimiterOptions)));
 	}
 
 	public static void AddIdentity(this IServiceCollection services)
@@ -81,6 +88,50 @@ public static class ServiceCollectionExtensions
 		services.AddAuthorization(options =>
 		{
 			options.AddPolicy("admin", policy => policy.RequireRole("admin"));
+		});
+	}
+
+	public static void AddRateLimiterConfiguration(this IServiceCollection services, IConfiguration configuration)
+	{
+		var myOptions = new RateLimiterOptions();
+		configuration.GetSection(nameof(RateLimiterOptions)).Bind(myOptions);
+
+		services.AddRateLimiter(options =>
+		{
+			options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+			options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+			{
+				var partitionKey =
+					httpContext.User.Identity?.IsAuthenticated == true
+						? $"user:{httpContext.User.Identity.Name}"
+						: httpContext.Connection.RemoteIpAddress?.ToString() is string ip
+							? $"ip:{ip}"
+							: httpContext.Request.Host.Host is string host
+								? $"host:{host}"
+								: "anonymous";
+
+				return RateLimitPartition.GetFixedWindowLimiter(
+					partitionKey: partitionKey,
+					factory: partition => new FixedWindowRateLimiterOptions
+					{
+						AutoReplenishment = true,
+						PermitLimit = myOptions.PermitLimit,
+						Window = TimeSpan.FromSeconds(myOptions.Window),
+					});
+			});
+		});
+	}
+
+	public static void AddCorsConfiguration(this IServiceCollection services)
+	{
+		services.AddCors(options =>
+		{
+			options.AddDefaultPolicy(policy =>
+			{
+				policy.AllowAnyOrigin()
+					.AllowAnyMethod()
+					.AllowAnyHeader();
+			});
 		});
 	}
 

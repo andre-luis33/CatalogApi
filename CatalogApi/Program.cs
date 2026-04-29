@@ -32,7 +32,11 @@ builder.Services.AddRepositories();
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddAppAuthorizationPolicies();
 
+builder.Services.AddCustomOptions(builder.Configuration);
 builder.Services.AddCustomServices();
+
+builder.Services.AddRateLimiterConfiguration(builder.Configuration);
+builder.Services.AddCorsConfiguration();
 
 builder.Logging.AddProvider(new CustomLoggerProvider(new CustomLoggerProviderConfiguration
 {
@@ -54,5 +58,8 @@ app.UseGlobalExceptionHandler(isDevelopment);
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
+
+app.UseRateLimiter();
+app.UseCors();
 
 app.Run();

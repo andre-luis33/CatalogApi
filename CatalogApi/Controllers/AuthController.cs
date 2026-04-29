@@ -1,4 +1,5 @@
 using System.Net;
+using Asp.Versioning;
 using CatalogApi.Common.Dtos.Request.Auth;
 using CatalogApi.Exceptions;
 using CatalogApi.Services;
@@ -7,8 +8,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CatalogApi.Controllers;
 
-[Route("api/[controller]")]
+[Route("api/v{version:apiVersion}/[controller]")]
 [ApiController]
+[ApiVersion(1)]
 public class AuthController(IAuthService authService) : MainController
 {
 	private readonly IAuthService _authService = authService;

@@ -34,6 +34,8 @@ builder.Services.AddCustomServices();
 
 builder.Services.AddRateLimiterConfiguration(builder.Configuration);
 builder.Services.AddCorsConfiguration();
+builder.Services.AddApiVersioningConfiguration();
+
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddAppAuthorizationPolicies();
 

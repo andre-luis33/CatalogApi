@@ -1,6 +1,6 @@
-using System.Net;
 using System.Text;
 using System.Threading.RateLimiting;
+using Asp.Versioning;
 using CatalogApi.Common.Options;
 using CatalogApi.Configuration.Filters;
 using CatalogApi.Context;
@@ -136,6 +136,17 @@ public static class ServiceCollectionExtensions
 					.AllowAnyMethod()
 					.AllowAnyHeader();
 			});
+		});
+	}
+
+	public static void AddApiVersioningConfiguration(this IServiceCollection services)
+	{
+		services.AddApiVersioning(options =>
+		{
+			options.DefaultApiVersion = new ApiVersion(1, 0);
+			options.AssumeDefaultVersionWhenUnspecified = true;
+			options.ReportApiVersions = true;
+			options.ApiVersionReader = ApiVersionReader.Combine(new UrlSegmentApiVersionReader());
 		});
 	}
 

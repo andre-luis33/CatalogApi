@@ -46,6 +46,7 @@ public static class ServiceCollectionExtensions
 	public static void AddCustomOptions(this IServiceCollection services, IConfiguration configuration)
 	{
 		services.Configure<RateLimiterOptions>(configuration.GetSection(nameof(RateLimiterOptions)));
+		services.Configure<JwtOptions>(configuration.GetSection(nameof(JwtOptions)));
 	}
 
 	public static void AddIdentity(this IServiceCollection services)
@@ -57,9 +58,12 @@ public static class ServiceCollectionExtensions
 
 	public static void AddJwtAuthentication(this IServiceCollection services, IConfiguration configuration)
 	{
-		string jwtSecretKey = configuration["JwtOptions:SecretKey"] ?? throw new ArgumentException("Error starting the app because required JwtOptions:SecretKey was not provided");
-		string jwtValidAudience = configuration["JwtOptions:ValidAudience"] ?? throw new ArgumentException("Error starting the app because required JwtOptions:ValidAudience was not provided");
-		string jwtValidIssuer = configuration["JwtOptions:ValidIssuer"] ?? throw new ArgumentException("Error starting the app because required JwtOptions:ValidIssuer was not provided");
+		var jwtOptions = new JwtOptions();
+		configuration.GetSection(nameof(JwtOptions)).Bind(jwtOptions);
+
+		string jwtSecretKey = !string.IsNullOrEmpty(jwtOptions.SecretKey) ? jwtOptions.SecretKey : throw new ArgumentException("Error starting the app because required JwtOptions:SecretKey was not provided");
+		string jwtValidAudience = !string.IsNullOrEmpty(jwtOptions.ValidAudience) ? jwtOptions.ValidAudience : throw new ArgumentException("Error starting the app because required JwtOptions:ValidAudience was not provided");
+		string jwtValidIssuer = !string.IsNullOrEmpty(jwtOptions.ValidIssuer) ? jwtOptions.ValidIssuer : throw new ArgumentException("Error starting the app because required JwtOptions:ValidIssuer was not provided");
 
 		services.AddAuthentication(options =>
 		{

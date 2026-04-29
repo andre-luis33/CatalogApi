@@ -4,28 +4,28 @@ using System.Security.Cryptography;
 using System.Text;
 using CatalogApi.Common.Dtos.Services.Auth;
 using CatalogApi.Common.Dtos.Services.Token;
+using CatalogApi.Common.Options;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 namespace CatalogApi.Services;
 
-public class TokenService(IConfiguration configuration) : ITokenService
+public class TokenService(IConfiguration configuration, IOptions<JwtOptions> jwtOptions) : ITokenService
 {
 	private readonly IConfiguration _configuration = configuration;
+	private readonly JwtOptions _jwtOptions = jwtOptions.Value;
 
 	public string GenerateAccessToken(IEnumerable<Claim> claims)
 	{
-		var jwtOptions = _configuration.GetSection("JwtOptions");
+		var secretKey = Encoding.UTF8.GetBytes(_jwtOptions.SecretKey);
 
-		var jwtSecretKey = jwtOptions.GetValue<string>("SecretKey")!;
-		var privateKey = Encoding.UTF8.GetBytes(jwtSecretKey);
-
-		var signingCredentials = new SigningCredentials(new SymmetricSecurityKey(privateKey), SecurityAlgorithms.HmacSha256Signature);
+		var signingCredentials = new SigningCredentials(new SymmetricSecurityKey(secretKey), SecurityAlgorithms.HmacSha256Signature);
 		var tokenDescription = new SecurityTokenDescriptor()
 		{
 			Subject = new ClaimsIdentity(claims),
-			Expires = DateTime.UtcNow.AddMinutes(jwtOptions.GetValue<double>("TokenExpirationInMinutes")),
-			Audience = jwtOptions.GetValue<string>("ValidAudience"),
-			Issuer = jwtOptions.GetValue<string>("ValidIssuer"),
+			Expires = DateTime.UtcNow.AddMinutes(_jwtOptions.TokenExpirationInMinutes),
+			Audience = _jwtOptions.ValidAudience,
+			Issuer = _jwtOptions.ValidIssuer,
 			SigningCredentials = signingCredentials
 		};
 
@@ -41,13 +41,10 @@ public class TokenService(IConfiguration configuration) : ITokenService
 		using var randomNumberGenerator = RandomNumberGenerator.Create();
 		randomNumberGenerator.GetBytes(randomBytes);
 
-		var refreshToken = Convert.ToBase64String(randomBytes);
-		_ = int.TryParse(_configuration["JwtOptions:RefreshTokenExpirationInMinutes"], out int refreshTokenExpiration);
-
 		return new GenerateRefreshTokenDto()
 		{
-			RefreshToken = refreshToken,
-			ExpiresAt = DateTime.UtcNow.AddMinutes(refreshTokenExpiration),
+			RefreshToken = Convert.ToBase64String(randomBytes),
+			ExpiresAt = DateTime.UtcNow.AddMinutes(_jwtOptions.RefreshTokenExpirationInMinutes),
 		};
 	}
 

@@ -41,6 +41,7 @@ public static class ServiceCollectionExtensions
 	{
 		services.AddScoped<ITokenService, TokenService>();
 		services.AddScoped<IAuthService, AuthService>();
+		services.AddScoped<ICategoryService, CategoryService>();
 	}
 
 	public static void AddCustomOptions(this IServiceCollection services, IConfiguration configuration)

@@ -1,6 +1,4 @@
-using System.Threading.Tasks;
-using CatalogApi.Entities;
-using CatalogApi.Repositories;
+using CatalogApi.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,26 +6,26 @@ namespace CatalogApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class CategoriesController(IUnitOfWork uow) : ControllerBase
+public class CategoriesController(ICategoryService categoryService) : ControllerBase
 {
-	readonly IUnitOfWork _uow = uow;
+	readonly ICategoryService _categoryService = categoryService;
 
 	[HttpGet]
 	public async Task<IActionResult> GetAll()
 	{
-		var categories = await _uow.CategoryRepository.GetAllAsync();
+		var categories = await _categoryService.GetAllAsync();
 		return Ok(categories);
 	}
 
-	[HttpGet("{id}")]
-	[Authorize]
+	[HttpGet("{id:int}")]
 	public async Task<IActionResult> GetById(int id)
 	{
-		var category = await _uow.CategoryRepository.GetByIdAsync(id);
+		var category = await _categoryService.GetByIdAsync(id);
 		return Ok(category);
 	}
 
 	[HttpPost]
+	[Authorize]
 	public IActionResult Create()
 	{
 		return Ok("");

@@ -10,9 +10,8 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace CatalogApi.Services;
 
-public class TokenService(IConfiguration configuration, IOptions<JwtOptions> jwtOptions) : ITokenService
+public class TokenService(IOptions<JwtOptions> jwtOptions) : ITokenService
 {
-	private readonly IConfiguration _configuration = configuration;
 	private readonly JwtOptions _jwtOptions = jwtOptions.Value;
 
 	public string GenerateAccessToken(IEnumerable<Claim> claims)
@@ -50,7 +49,7 @@ public class TokenService(IConfiguration configuration, IOptions<JwtOptions> jwt
 
 	public ClaimsPrincipal GetPrincipalFromExpiredToken(string token)
 	{
-		var secretKey = _configuration["JwtOptions:SecretKey"]!;
+		var secretKey = _jwtOptions.SecretKey;
 
 		var tokenValidationParameters = new TokenValidationParameters
 		{

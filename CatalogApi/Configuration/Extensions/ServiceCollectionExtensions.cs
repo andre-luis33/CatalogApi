@@ -44,6 +44,12 @@ public static class ServiceCollectionExtensions
 		services.AddScoped<ICategoryService, CategoryService>();
 	}
 
+	public static void AddCaching(this IServiceCollection services)
+	{
+		services.AddMemoryCache();
+		services.AddScoped<ICacheService, CacheService>();
+	}
+
 	public static void AddCustomOptions(this IServiceCollection services, IConfiguration configuration)
 	{
 		services.Configure<RateLimiterOptions>(configuration.GetSection(nameof(RateLimiterOptions)));

@@ -1,3 +1,5 @@
+using System.Net;
+using CatalogApi.Common.Dtos.Request.Category;
 using CatalogApi.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -25,10 +27,10 @@ public class CategoriesController(ICategoryService categoryService) : Controller
 	}
 
 	[HttpPost]
-	[Authorize]
-	public IActionResult Create()
+	public async Task<IActionResult> Create([FromBody] CreateCategoryRequestDto request)
 	{
-		return Ok("");
+		var category = await _categoryService.CreateAsync(request);
+		return StatusCode((int)HttpStatusCode.Created, category);
 	}
 
 	[HttpPut("{id}")]
@@ -38,6 +40,7 @@ public class CategoriesController(ICategoryService categoryService) : Controller
 	}
 
 	[HttpDelete("{id}")]
+	[Authorize]
 	public IActionResult Delete(int id)
 	{
 		return NoContent();

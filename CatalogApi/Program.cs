@@ -31,6 +31,7 @@ builder.Services.AddRepositories();
 
 builder.Services.AddCustomOptions(builder.Configuration);
 builder.Services.AddCustomServices();
+builder.Services.AddCaching();
 
 builder.Services.AddRateLimiterConfiguration(builder.Configuration);
 builder.Services.AddCorsConfiguration();
